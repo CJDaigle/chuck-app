@@ -16,17 +16,24 @@ COPY . .
 # Build the app
 RUN npm run build
 
-# Stage 2: Serve with Nginx
-FROM nginx:alpine
+# Stage 2: Serve with Node
+FROM node:18-alpine
 
-# Copy custom nginx config
-COPY nginx.conf /etc/nginx/nginx.conf
+WORKDIR /app
 
-# Copy built app from previous stage
-COPY --from=build /app/build /usr/share/nginx/html
+ENV NODE_ENV=production
+ENV PORT=80
 
-# Expose port 80
+# Copy package files (for production install)
+COPY package*.json ./
+
+# Install production dependencies only
+RUN npm install --omit=dev
+
+# Copy build output + server
+COPY --from=build /app/build ./build
+COPY --from=build /app/server.js ./server.js
+
 EXPOSE 80
 
-# Start nginx
-CMD ["nginx", "-g", "daemon off;"]
+CMD ["node", "server.js"]

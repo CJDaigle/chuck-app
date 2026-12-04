@@ -6,4 +6,4 @@ services:
     ports:
       - "3000:80"
     restart: unless-stopped
-    container_name: chuck-norris-frontend
+    container_name: chuck-norris-app
